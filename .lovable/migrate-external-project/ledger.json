@@ -1,0 +1,96 @@
+{
+  "source": "code-archive",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "HTML and native JavaScript",
+      "outcome": "Migrate to React on TanStack",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "schema",
+      "source": "No database call sites",
+      "outcome": "Not applicable",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "records",
+      "source": "No application datastore",
+      "outcome": "Not applicable",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "auth identities",
+      "source": "No login or user accounts",
+      "outcome": "Not applicable",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "authorization",
+      "source": "No private application records",
+      "outcome": "Not applicable",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "assets/images/icon.png",
+      "outcome": "Preserve logo through asset storage",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "external providers",
+      "source": "Gemini interactions and voices APIs",
+      "outcome": "Preserve direct browser requests and tab-only user keys",
+      "status": "implemented",
+      "next_action": "Enter your own Gemini key in the app to verify real Google synthesis and voice creation/reuse/deletion; no developer key is required."
+    },
+    {
+      "capability": "public endpoints",
+      "source": "No server endpoints",
+      "outcome": "Not applicable",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "callbacks and webhooks",
+      "source": "Absent in source",
+      "outcome": "Not applicable",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "schedules",
+      "source": "Absent in source",
+      "outcome": "Not applicable",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "secrets",
+      "source": "User-supplied Gemini key in page memory",
+      "outcome": "No developer credentials to migrate",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "cutover",
+      "source": "No published domain supplied",
+      "outcome": "No external caller changes required",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "verification",
+      "source": "Source core tests and speech flow",
+      "outcome": "11 core/routing tests passed. Mobile and desktop UI, signature create/reuse/delete with confirmation, WAV download bytes, quota error, transcript fidelity, and tab-only key removal passed using simulated Google responses. No browser runtime errors. Live Google access remains unverified.",
+      "status": "pending",
+      "next_action": "Use a real user-provided Gemini key in the app; do not paste keys in chat."
+    }
+  ]
+}

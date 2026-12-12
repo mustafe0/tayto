@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the speech studio in `src/features/tayto` and expose it at `/` with TanStack Router; this preserves the target framework while isolating browser state.
+- Keep user-supplied provider keys in memory-only refs and call the preserved Google APIs directly from browser event handlers; the source has no app server, accounts, or datastore.
+- Keep request construction and response parsing browser-independent with adjacent tests; this protects transcript fidelity and provider payload compatibility.
+- Define studio styling and control variants in the global design system; this preserves the imported appearance without scattered color values.
