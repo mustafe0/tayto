@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildSpeechRequest, buildVoiceDesignRequest, composeSpeechStyle, extractAudioBase64, makeAudioFilename, MAX_TEXT_CHARS, SIGNATURE_VOICES, TTS_MODEL } from './tts-core';
 
 test('builds a stored prompted-voice request for each fictional signature persona', () => {
-  assert.deepEqual(SIGNATURE_VOICES.map((voice) => voice.label), ['Dayax', 'Hilaac', 'Badda', 'Dabayl', 'Sagal', 'Onkod']);
+  assert.deepEqual(SIGNATURE_VOICES.map((voice) => voice.label), ['Ubax', 'Hilaac', 'Badda', 'Dabayl', 'Sagal', 'Onkod']);
   for (const profile of SIGNATURE_VOICES) {
     const request = buildVoiceDesignRequest(profile.id);
     assert.equal(request.store, true);
@@ -18,6 +18,12 @@ test('builds a stored prompted-voice request for each fictional signature person
 
 test('rejects a voice design profile that Tayto does not provide', () => {
   assert.throws(() => buildVoiceDesignRequest('not-a-profile'), /Unsupported signature voice/);
+});
+
+test('renames the feminine Dayax voice to Ubax without replacing its identity', () => {
+  const voice = SIGNATURE_VOICES.find(profile => profile.id === 'dayax');
+  assert.equal(voice?.label, 'Ubax');
+  assert.equal(voice?.gender, 'female');
 });
 
 test('builds a single-speaker Somali TTS request and preserves transcript verbatim', () => {

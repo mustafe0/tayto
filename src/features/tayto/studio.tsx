@@ -5,6 +5,8 @@ import { Check, ChevronDown, Download, LoaderCircle, Play, RotateCcw, Sparkles, 
 import { Button } from '@/components/ui/button';
 import logo from '@/assets/tayto-logo.png.asset.json';
 import { makeAudioFilename, MAX_TEXT_CHARS, SIGNATURE_VOICES } from './tts-core';
+import { VOICE_SAMPLES } from './voice-samples';
+import { useVoicePreview } from './use-voice-preview';
 
 const voices = [
   { id: 'Zubenelgenubi', label: 'Nuur', description: 'Male · calm and warm' },
@@ -55,6 +57,7 @@ export function Studio() {
   const [error, setError] = useState(false);
   const player = useRef<HTMLAudioElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
+  const { playingId, loadingId, previewError, playPreview, stopPreview } = useVoicePreview(VOICE_SAMPLES);
   const urls = useRef(new Set<string>());
   const profile = SIGNATURE_VOICES.find(v => `signature:${v.id}` === selected);
   const voiceLabel = profile?.label ?? voices.find(v => v.id === selected)?.label ?? 'Cabdi';
@@ -62,6 +65,12 @@ export function Studio() {
   function notify(message: string, isError = false) { setStatus(message); setError(isError); }
   function release(url?: string) { if (url) { URL.revokeObjectURL(url); urls.current.delete(url); } }
   function keepBlob(blob: Blob) { const url = URL.createObjectURL(blob); urls.current.add(url); return url; }
+  function previewButton(id: string, label: string, withLabel = false) {
+    if (!VOICE_SAMPLES.some(sample => sample.id === id)) return null;
+    const active = playingId === id || loadingId === id;
+    const title = `${active ? 'Jooji' : 'Dhagayso'} muunadda ${label}`;
+    return <Button variant="ghost" size={withLabel ? 'default' : 'icon'} className={withLabel ? 'selected-preview' : 'voice-preview'} title={title} aria-label={title} aria-pressed={active} disabled={generating} onClick={() => { player.current?.pause(); void playPreview(id); }}>{loadingId === id ? <LoaderCircle className="spin" /> : playingId === id ? <Square /> : <Play />}{withLabel && <span>{active ? 'Jooji muunadda' : `Dhagayso ${label}`}</span>}</Button>;
+  }
   useEffect(() => {
     const activeUrls = urls.current;
     return () => { for (const url of activeUrls) URL.revokeObjectURL(url); };
@@ -102,6 +111,7 @@ export function Studio() {
     if (generating || busy.current || !text.trim() || count > MAX_TEXT_CHARS) return;
     const label = voiceLabel;
     const selectedDialect = dialect;
+    stopPreview();
     setGenerating(true); notify('Sending your text to Google Gemini to generate speech…');
     player.current?.pause(); release(result?.url); setResult(null);
     try {
@@ -132,10 +142,12 @@ export function Studio() {
         <aside className="panel voice-panel" aria-label="Voice and delivery settings">
           <div className="panel-heading voice-section-heading"><h2>Choose a voice</h2><Wave /></div>
           <Button variant="studioPicker" aria-expanded={expanded} aria-controls="voice-list" onClick={() => setExpanded(!expanded)}><span className="voice-picker-current"><small>Selected voice</small><strong>{voiceLabel}</strong></span><span className="voice-picker-action">Browse voices<ChevronDown /></span></Button>
+          {previewButton(selected, voiceLabel, true)}
+          {previewError && <p className="preview-error" role="status">{previewError}</p>}
           {expanded && <div className="voice-list" id="voice-list" role="group" aria-label="Available Somali and signature voices">
-            {voices.map(v => <Button key={v.id} variant="studioVoice" aria-pressed={selected === v.id} onClick={() => selectVoice(v.id)} disabled={busyVoice !== null || generating}><span className="voice-avatar">{v.label[0]}</span><span className="voice-description"><strong>{v.label}</strong><small>{v.description}</small></span><span className="voice-check">{selected === v.id && <Check />}</span></Button>)}
+            {voices.map(v => <div key={v.id} className="voice-option"><Button variant="studioVoice" aria-pressed={selected === v.id} onClick={() => selectVoice(v.id)} disabled={busyVoice !== null || generating}><span className="voice-avatar">{v.label[0]}</span><span className="voice-description"><strong>{v.label}</strong><small>{v.description}</small></span><span className="voice-check">{selected === v.id && <Check />}</span></Button>{previewButton(v.id, v.label)}</div>)}
             <p className="signature-notice">Select a signature voice to create or reuse it. Signature voices are stored securely in Tayto’s Google project. Not a clone of a real person.</p>
-            {signatureOrder.map(id => { const v = SIGNATURE_VOICES.find(item => item.id === id); if (!v) return null; const state = signatureStates[id]; const active = selected === `signature:${id}`; return <div key={id} className="signature-card"><Button variant="studioVoice" aria-pressed={active} aria-expanded={active} disabled={busyVoice !== null || generating} onClick={() => selectVoice(`signature:${id}`)}><span className="voice-avatar signature-avatar">{v.label[0]}</span><span className="voice-description"><strong>{v.label}</strong><small>Signature · {v.tagline.split(' · ')[1]}</small></span><span className="voice-check">{active && <Check />}</span></Button>{active && <div className="signature-tools">{state?.sampleUrl && <audio controls src={state.sampleUrl} aria-label={`${v.label} voice sample`} />}<p role="status">{state?.message}</p></div>}</div>; })}
+            {signatureOrder.map(id => { const v = SIGNATURE_VOICES.find(item => item.id === id); if (!v) return null; const state = signatureStates[id]; const active = selected === `signature:${id}`; return <div key={id} className="signature-card"><div className="voice-option"><Button variant="studioVoice" aria-pressed={active} aria-expanded={active} disabled={busyVoice !== null || generating} onClick={() => selectVoice(`signature:${id}`)}><span className="voice-avatar signature-avatar">{v.label[0]}</span><span className="voice-description"><strong>{v.label}</strong><small>Signature · {v.tagline.split(' · ')[1]}</small></span><span className="voice-check">{active && <Check />}</span></Button>{previewButton(`signature:${id}`, v.label)}</div>{active && <div className="signature-tools"><p role="status">{state?.message}</p></div>}</div>; })}
           </div>}
           <div className="style-control"><label htmlFor="style-select"><span className="style-title">SPEAKING STYLE</span><span className="style-note">How should it sound?</span></label><div className="select-wrap"><select id="style-select" value={style} disabled={generating} onChange={e => setStyle(e.target.value)}>{styles.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><ChevronDown /></div><p className="field-note">Playful styles affect delivery; actual laughter is not guaranteed.</p></div>
           <div className="style-control"><label htmlFor="dialect-select"><span className="style-title">DIALECT</span><span className="style-note">Regional guidance</span></label><div className="select-wrap"><select id="dialect-select" value={dialect} disabled={generating} onChange={e => setDialect(e.target.value)}><option value="standard">Standard Somali</option><option value="banaadiri">Banaadiri (experimental)</option></select><ChevronDown /></div><p className="field-note">Banaadiri guidance is experimental; pronunciation may be inaccurate.</p></div>
@@ -143,7 +155,7 @@ export function Studio() {
       </section>
       <div className="create-row"><Sparkles /><span>AI voice · {profile ? 'Gemini-designed signature voice' : 'prebuilt synthetic voice'}</span></div><p className="action-hint">{hint}</p>
       <section className="panel result-panel" aria-labelledby="result-heading"><div className="result-heading"><div><div className="section-kicker">YOUR AUDIO</div><h2 id="result-heading">Generated speech</h2></div><span className={`result-badge${generating ? ' generating' : error ? ' error' : result ? ' complete' : ''}`}>{generating ? 'GENERATING' : error ? 'ERROR' : result ? 'COMPLETE' : 'READY'}</span></div>
-        {result ? <div className="audio-result"><div className="audio-meta"><span className="audio-file-icon">WAV</span><div><strong>{result.filename}</strong><small>{result.details}</small></div></div><audio ref={player} src={result.url} controls preload="metadata" aria-label="Generated speech audio" /><div className="result-actions"><Button variant="studioText" onClick={() => { if (player.current) { player.current.currentTime = 0; void player.current.play().catch(() => notify('Press play on the audio player to listen.')); } }}><RotateCcw />Replay</Button><Button variant="studioMuted" onClick={() => { if (player.current) { player.current.pause(); player.current.currentTime = 0; } }}><Square />Stop</Button><Button variant="studioPrimary" asChild><a href={result.url} download={result.filename}><Download />Download WAV</a></Button></div></div> : <div className="result-empty"><Wave large /><p>{generating ? 'Creating your Somali speech…' : 'Your audio will appear here after generation.'}</p></div>}
+        {result ? <div className="audio-result"><div className="audio-meta"><span className="audio-file-icon">WAV</span><div><strong>{result.filename}</strong><small>{result.details}</small></div></div><audio ref={player} src={result.url} controls preload="metadata" onPlay={stopPreview} aria-label="Generated speech audio" /><div className="result-actions"><Button variant="studioText" onClick={() => { if (player.current) { player.current.currentTime = 0; void player.current.play().catch(() => notify('Press play on the audio player to listen.')); } }}><RotateCcw />Replay</Button><Button variant="studioMuted" onClick={() => { if (player.current) { player.current.pause(); player.current.currentTime = 0; } }}><Square />Stop</Button><Button variant="studioPrimary" asChild><a href={result.url} download={result.filename}><Download />Download WAV</a></Button></div></div> : <div className="result-empty"><Wave large /><p>{generating ? 'Creating your Somali speech…' : 'Your audio will appear here after generation.'}</p></div>}
         <div className={`status-message${error ? ' error-text' : ''}`} role="status" aria-live="polite">{status}</div>
       </section>
     </main>

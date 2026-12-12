@@ -1,4 +1,9 @@
 # Tayto migration
+# Voice introductions
+- [x] Rename the feminine Dayax voice to Ubax without changing its voice identity.
+- [ ] Generate and save short Somali introductions for every available voice now.
+- [ ] Add instant sample playback without generating speech on click and verify desktop/mobile playback.
+
 - [x] Recreate the complete speech studio and preserve the supplied design and logo.
 - [x] Preserve Gemini synthesis, signature creation/reuse/deletion, temporary audio and tab-only keys.
 - [x] Run core tests and verify desktop/mobile interactions, download, and provider errors using simulated Google responses.

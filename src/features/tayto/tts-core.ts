@@ -4,7 +4,7 @@ export const MAX_TEXT_CHARS = 5000;
 export const SIGNATURE_VOICES = Object.freeze([
   Object.freeze({
     id: 'dayax',
-    label: 'Dayax',
+    label: 'Ubax',
     displayName: 'Tayto Signature — Dayax',
     tagline: 'Moonlit storyteller · warm and velvet-low',
     gender: 'female',
