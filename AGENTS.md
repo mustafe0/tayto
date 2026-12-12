@@ -31,6 +31,7 @@ use the editor.
 
 ## Application architecture
 - Keep the speech studio in `src/features/tayto` and expose it at `/` with TanStack Router; this preserves the target framework while isolating browser state.
-- Keep user-supplied provider keys in memory-only refs and call the preserved Google APIs directly from browser event handlers; the source has no app server, accounts, or datastore.
+- Route Gemini calls through validated TanStack server functions and read the owner credential only inside handlers; visitors must never receive the key.
+- Allow public speech and predefined signature preparation only, never generic Google proxying or shared-resource deletion; shared owner resources must not be destructible by visitors.
 - Keep request construction and response parsing browser-independent with adjacent tests; this protects transcript fidelity and provider payload compatibility.
 - Define studio styling and control variants in the global design system; this preserves the imported appearance without scattered color values.

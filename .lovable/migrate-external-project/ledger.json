@@ -46,9 +46,9 @@
     {
       "capability": "external providers",
       "source": "Gemini interactions and voices APIs",
-      "outcome": "Preserve direct browser requests and tab-only user keys",
-      "status": "implemented",
-      "next_action": "Enter your own Gemini key in the app to verify real Google synthesis and voice creation/reuse/deletion; no developer key is required."
+      "outcome": "Owner-funded Gemini server calls; real prebuilt speech and WAV download verified. Signature preparation implemented but Google rejected live Onkod preparation. Visitor deletion removed to protect shared owner resources.",
+      "status": "partially_verified",
+      "next_action": "Resolve Google signature voice creation availability; prebuilt speech works."
     },
     {
       "capability": "public endpoints",
@@ -73,8 +73,8 @@
     },
     {
       "capability": "secrets",
-      "source": "User-supplied Gemini key in page memory",
-      "outcome": "No developer credentials to migrate",
+      "source": "Owner Google Gemini key saved securely as GOOGLE_API_KEY",
+      "outcome": "Read only inside server handler; no visitor key entry or browser key exposure",
       "status": "verified",
       "next_action": ""
     },
@@ -88,9 +88,9 @@
     {
       "capability": "verification",
       "source": "Source core tests and speech flow",
-      "outcome": "11 core/routing tests passed. Mobile and desktop UI, signature create/reuse/delete with confirmation, WAV download bytes, quota error, transcript fidelity, and tab-only key removal passed using simulated Google responses. No browser runtime errors. Live Google access remains unverified.",
-      "status": "pending",
-      "next_action": "Use a real user-provided Gemini key in the app; do not paste keys in chat."
+      "outcome": "16 tests passed. Real Somali speech generated and downloaded as valid WAV via the app; no direct browser Google calls or runtime errors. Connection section absent. Live signature preparation rejected by Google.",
+      "status": "partially_verified",
+      "next_action": "Resolve Google signature preparation; public visitors cannot delete shared voices."
     }
   ]
 }
