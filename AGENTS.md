@@ -36,3 +36,4 @@ use the editor.
 - Keep request construction and response parsing browser-independent with adjacent tests; this protects transcript fidelity and provider payload compatibility.
 - Define studio styling and control variants in the global design system; this preserves the imported appearance without scattered color values.
 - Serve voice introductions as immutable asset pointers with a single shared preview player; playback must not invoke speech generation or signature preparation, and samples must match the selected voice identity.
+- Selecting any studio voice is local-only; resolve and briefly cache signature IDs only during synthesis to avoid unnecessary provider requests and large sample transfers.

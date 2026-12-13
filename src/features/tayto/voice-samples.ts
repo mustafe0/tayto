@@ -15,5 +15,5 @@ const voices = [
 /** Only previously generated, uploaded clips may appear in the preview catalog. */
 export const VOICE_SAMPLES = voices.flatMap(voice => {
   const asset = assets[`/src/assets/voice-samples/${voice.label.toLowerCase()}.wav.asset.json`];
-  return asset?.url ? [{ ...voice, url: asset.url }] : [];
+  return asset?.url ? [{ ...voice, url: asset.url, language: voice.id.startsWith('signature:') ? 'English' : 'Somali' }] : [];
 });

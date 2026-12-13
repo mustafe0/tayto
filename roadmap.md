@@ -1,8 +1,14 @@
 # Tayto migration
+# Voice repair
+- [x] Diagnose Google quota failures; reuse existing signature voices and avoid preparation on selection.
+- [x] Combine all voices into one list with saved preview controls.
+- [x] Save and verify playback for all 12 voices on mobile and desktop; six signature previews are Google's existing English samples.
+- [ ] Verify successful new speech for all signature voices after Google's daily quota resets or owner increases it.
+- [ ] Record the supplied ‘QISO JACEYL OO XANUUN BADAN’ passage verbatim for Sagal in Storytelling; Google daily quota currently blocks synthesis.
 # Voice introductions
 - [x] Rename the feminine Dayax voice to Ubax without changing its voice identity.
-- [ ] Generate and save short Somali introductions for every available voice now.
-- [ ] Add instant sample playback without generating speech on click and verify desktop/mobile playback.
+- [ ] Replace the six existing English signature previews with Somali introductions when Google permits synthesis.
+- [x] Add instant sample playback without generating speech on click and verify desktop/mobile playback.
 
 - [x] Recreate the complete speech studio and preserve the supplied design and logo.
 - [x] Preserve Gemini synthesis, signature creation/reuse/deletion, temporary audio and tab-only keys.
@@ -15,4 +21,4 @@
 - [x] Remove visitor key entry and connection messages.
 - [x] Verify real synthesis and test validation; prevent visitors deleting shared Google voices.
 
-- [ ] Verify real signature voice creation/reuse — Google rejected Onkod preparation; ordinary speech generation works.
+- [x] Verify all six signature voices exist in Google; reuse tested without duplicate creation or sample retrieval.

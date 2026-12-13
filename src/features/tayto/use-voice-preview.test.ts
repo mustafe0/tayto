@@ -1,8 +1,24 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { useVoicePreview } from './use-voice-preview';
+import { VOICE_SAMPLES } from './voice-samples';
 
 afterEach(() => vi.restoreAllMocks());
+
+test.each(['signature:sagal', 'signature:onkod', 'signature:hilaac', 'signature:dayax', 'signature:dabayl', 'signature:badda', 'Erinome', 'Puck', 'Aoede'])('%s preview plays saved media without requesting speech', async id => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+  const fetch = vi.spyOn(globalThis, 'fetch');
+  const sample = VOICE_SAMPLES.find(v => v.id === id);
+  if (!sample) throw new Error(`Missing sample for ${id}`);
+  const { result, unmount } = renderHook(() => useVoicePreview(VOICE_SAMPLES));
+  await act(async () => { await result.current.playPreview(id); });
+  const player = play.mock.instances[0];
+  expect(player instanceof HTMLMediaElement ? player.getAttribute('src') : null).toBe(sample.url);
+  expect(fetch).not.toHaveBeenCalled();
+  unmount();
+});
 
 test('plays the saved clip immediately without requesting generated speech', async () => {
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
