@@ -37,3 +37,4 @@ use the editor.
 - Define studio styling and control variants in the global design system; this preserves the imported appearance without scattered color values.
 - Serve voice introductions as immutable asset pointers with a single shared preview player; playback must not invoke speech generation or signature preparation, and samples must match the selected voice identity.
 - Selecting any studio voice is local-only; resolve and briefly cache signature IDs only during synthesis to avoid unnecessary provider requests and large sample transfers.
+- Gemini failover uses private numbered owner secrets, bounded to one pass and a shared deadline; resolve signature IDs separately for each credential because Google resources are project-scoped. Worker-local winning-key affinity is best-effort, not globally persistent.
