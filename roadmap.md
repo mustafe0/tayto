@@ -1,4 +1,9 @@
 # Tayto migration
+# Integrated speaking styles
+- [ ] Add seven expressive styles and language/delivery controls in the existing Tayto design.
+- [ ] Add two named speakers, saved previews and sequential dialogue audio without changing speaker assignments.
+- [ ] Remove the previously requested AI label/icon and empty-editor hint.
+- [ ] Test all style instructions in Somali/English, dialogue sequencing, WAV output, and desktop/mobile interactions.
 # Voice repair
 - [x] Diagnose Google quota failures; reuse existing signature voices and avoid preparation on selection.
 - [x] Combine all voices into one list with saved preview controls.
