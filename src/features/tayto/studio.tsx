@@ -8,7 +8,7 @@ import { makeAudioFilename, MAX_TEXT_CHARS, SIGNATURE_VOICES } from './tts-core'
 import { VOICE_SAMPLES } from './voice-samples';
 import { useVoicePreview } from './use-voice-preview';
 import { SAGAL_STORY } from './sagal-story';
-import { deliveryGuidance, SPEECH_STYLES } from './speech-styles';
+import { deliveryGuidance, SPEECH_STYLES, STYLE_DEFAULTS } from './speech-styles';
 import type { SpeechLanguage, SpeechStyleId } from './speech-styles';
 import { combineDialogueWavs, parseDialogue } from './conversation';
 import type { DialogueSpeaker } from './conversation';
@@ -74,20 +74,27 @@ export function Studio() {
     return () => { for (const url of activeUrls) URL.revokeObjectURL(url); };
   }, []);
 
+  function applyStyle(id: SpeechStyleId) {
+    setStyle(id);
+    const defaults = STYLE_DEFAULTS[id];
+    setSpeed(defaults.speed);
+    setPitch(defaults.pitch);
+    setIntensity(defaults.intensity);
+  }
   function selectVoice(id: string) {
     stopPreview();
     setSelected(id);
     setExpanded(false);
     notify('');
-    if (id === 'signature:sagal') setStyle('storytelling');
-    if (id === 'Puck' || id === 'Aoede') setStyle('funny');
+    if (id === 'signature:sagal') applyStyle('storytelling');
+    if (id === 'Puck' || id === 'Aoede') applyStyle('funny');
   }
   function insertSample() {
     if (style === 'conversation') {
       const first = speakers[0]?.name || 'Cabdi'; const second = speakers[1]?.name || 'Sagal';
       setText(language === 'Somali' ? `${first}: Asc ${second}, sidee tahay maanta?\n\n${second}: Wcs ${first}, waan fiicanahay. Adiguna sidee tahay?\n\n${first}: Aniguna waan fiicanahay. Maxaad maanta qabanaysaa?\n\n${second}: Waxaan rabaa inaan kula sheekaysto.` : `${first}: Hello ${second}, how are you today?\n\n${second}: Hello ${first}, I’m well. How are you?\n\n${first}: I’m well too. What are your plans today?\n\n${second}: I’d like to have a chat with you.`);
     } else if (language === 'English') setText('Good morning. Welcome to Tayto. Turn your words into speech, listen, and share your story.');
-    else { setText(selected === 'signature:sagal' ? SAGAL_STORY : sample); if (selected === 'signature:sagal') setStyle('storytelling'); }
+    else { setText(selected === 'signature:sagal' ? SAGAL_STORY : sample); if (selected === 'signature:sagal') applyStyle('storytelling'); }
     editor.current?.focus(); notify('A sample has been inserted. Edit it however you like.');
   }
   async function generate() {
@@ -135,7 +142,7 @@ export function Studio() {
           <textarea ref={editor} id="text-input" placeholder={style === 'conversation' ? `${speakers[0]?.name || 'Cabdi'}: …\n${speakers[1]?.name || 'Sagal'}: …` : `Type or paste ${language} text here…`} spellCheck disabled={generating} value={text} onChange={e => setText([...e.target.value].slice(0, MAX_TEXT_CHARS).join(''))} />
           <div className="editor-bottom"><div className="editor-tools"><Button variant="studioText" disabled={generating} onClick={insertSample}><Sparkles />Insert sample</Button><span className="tool-divider" /><Button variant="studioMuted" disabled={generating} onClick={() => { setText(''); editor.current?.focus(); notify('The text field has been cleared.'); }}>Clear</Button></div><div className="editor-actions"><span className={`char-count${count >= 4500 ? ' near-limit' : ''}`}><strong>{count.toLocaleString('en-US')}</strong> / 5,000</span><Button variant="studioPrimary" disabled={generating || !text.trim() || count > MAX_TEXT_CHARS} onClick={() => void generate()} aria-label={generating ? 'Generating speech' : 'Generate speech'}>{generating ? <LoaderCircle className="spin" /> : <Play />}<span>{generating ? 'Generating speech…' : 'Generate speech'}</span></Button></div></div>
         </article>
-        <StyleSection selected={style} onSelect={id => { stopPreview(); setStyle(id); notify(''); }} disabled={generating} speakers={speakers} onSpeaker={(index, speaker) => { stopPreview(); setSpeakers(previous => previous.map((s, i) => i === index ? speaker : s)); }} voices={voices} preview={previewButton} speed={speed} pitch={pitch} intensity={intensity} onSpeed={setSpeed} onPitch={setPitch} onIntensity={setIntensity} />
+        <StyleSection selected={style} onSelect={id => { stopPreview(); applyStyle(id); notify(''); }} disabled={generating} speakers={speakers} onSpeaker={(index, speaker) => { stopPreview(); setSpeakers(previous => previous.map((s, i) => i === index ? speaker : s)); }} voices={voices} preview={previewButton} speed={speed} pitch={pitch} intensity={intensity} onSpeed={setSpeed} onPitch={setPitch} onIntensity={setIntensity} />
         <aside className="panel voice-panel" aria-label="Voice and delivery settings">
           {style !== 'conversation' && <>
           <div className="panel-heading voice-section-heading"><h2>Choose a voice</h2><Wave /></div>

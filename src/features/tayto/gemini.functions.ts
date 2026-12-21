@@ -21,6 +21,6 @@ export const requestGemini = createServerFn({ method: 'POST' })
       });
     } catch (error) {
       // Never return provider payloads, request headers, or credential values.
-      return { ok: false as const, error: error instanceof Error && !/fetch|network|timeout/i.test(error.message) ? error.message : 'Speech service could not be reached. Please try again later.' };
+      return { ok: false as const, error: error instanceof Error && !/fetch|network|timeout|body|connection/i.test(error.message) ? error.message : 'Speech service could not be reached. Please try again later.' };
     }
   });

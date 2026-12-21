@@ -19,7 +19,12 @@ export async function callGoogle(key: string, path: string, method = 'GET', body
     }
     throw new GoogleServiceError('Google speech service is temporarily unavailable. Please try again later.', response.status >= 500);
   }
-  return response.json();
+  try {
+    return await response.json();
+  } catch {
+    // A dropped provider connection can fail while reading an otherwise successful audio response.
+    throw new GoogleServiceError('Speech service connection was interrupted. Trying another connection.', true);
+  }
 }
 // Deduplicate concurrent creation in this instance. The Google list also reuses existing exact profiles.
 const inFlight = new Map<string, Promise<Voice>>();

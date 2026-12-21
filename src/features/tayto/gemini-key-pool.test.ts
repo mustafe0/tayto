@@ -75,6 +75,16 @@ test('fails over on a connection failure without leaking its message', async () 
   await expect(new GeminiKeyPool().run(keys, key => callGoogle(key, '/interactions'))).resolves.toEqual({});
 });
 
+test('fails over when Google drops the connection while returning the audio body', async () => {
+  const broken = new Response('{}', { status: 200 });
+  vi.spyOn(broken, 'json').mockRejectedValue(new Error('error reading a body from connection'));
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(broken).mockResolvedValueOnce(new Response('{"audio":"ready"}', { status: 200 })));
+  const { callGoogle } = await import('./gemini.server');
+  const work = vi.fn((key: string, signal: AbortSignal) => callGoogle(key, '/interactions', 'POST', {}, signal));
+  await expect(new GeminiKeyPool().run(keys, work)).resolves.toEqual({ audio: 'ready' });
+  expect(work).toHaveBeenCalledTimes(2);
+});
+
 test('resolves a signature in the next credential project before retrying speech', async () => {
   vi.stubGlobal('crypto', webcrypto);
   const profile = SIGNATURE_VOICES.find(v => v.id === 'sagal');
