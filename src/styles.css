@@ -203,6 +203,15 @@
 .result-badge { padding: 6px 9px; border-radius: 7px; color: var(--muted-foreground); background: var(--secondary); font-size: 9px; font-weight: 800; }
 .result-badge.generating, .result-badge.complete { color: var(--success); background: var(--selection-background); }
 .result-badge.error { color: var(--destructive); }
+.generation-progress { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--selection-border); border-radius: 12px; background: var(--selection-background); }
+.generation-progress-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; }
+.generation-progress-heading strong { color: var(--success); font-size: 20px; font-variant-numeric: tabular-nums; }
+.generation-progress-track { height: 7px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: var(--secondary); }
+.generation-progress-fill { height: 100%; border-radius: inherit; background: var(--success); transition: width 450ms ease; }
+.generation-progress p { margin: 9px 0 0; color: var(--muted-foreground); font-size: 10px; line-height: 1.5; }
+.generation-progress.failed { border-color: var(--destructive); }
+.generation-progress.failed .generation-progress-fill, .generation-progress.failed .generation-progress-heading strong { color: var(--destructive); }
+@media (prefers-reduced-motion: reduce) { .generation-progress-fill { transition: none; } }
 .result-empty { min-height: 84px; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 13px; border-top: 1px solid var(--line-soft); color: var(--muted-foreground); }
 .result-empty p { margin: 0; font-size: 12px; }
 .empty-wave { height: 28px; }

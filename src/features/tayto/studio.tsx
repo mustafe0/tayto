@@ -13,6 +13,7 @@ import type { SpeechLanguage, SpeechStyleId } from './speech-styles';
 import { combineDialogueWavs, parseDialogue } from './conversation';
 import type { DialogueSpeaker } from './conversation';
 import { StyleSection } from './style-section';
+import { estimateGenerationProgress } from './generation-progress';
 
 const prebuiltVoices = [
   { id: 'Zubenelgenubi', label: 'Nuur', description: 'Male · calm and warm' },
@@ -50,6 +51,8 @@ export function Studio() {
   const [speakers, setSpeakers] = useState<DialogueSpeaker[]>([{ name: 'Cabdi', voice: 'Charon' }, { name: 'Sagal', voice: 'signature:sagal' }]);
   const [dialect, setDialect] = useState('standard');
   const [generating, setGenerating] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const progressPhase = useRef({ completed: 0, total: 1, startedAt: 0 });
   const [result, setResult] = useState<AudioResult | null>(null);
   const [status, setStatus] = useState('');
   const [error, setError] = useState(false);
@@ -73,6 +76,14 @@ export function Studio() {
     const activeUrls = urls.current;
     return () => { for (const url of activeUrls) URL.revokeObjectURL(url); };
   }, []);
+  useEffect(() => {
+    if (!generating) return;
+    const timer = window.setInterval(() => {
+      const phase = progressPhase.current;
+      setProgress(previous => Math.max(previous, estimateGenerationProgress(phase.completed, phase.total, Date.now() - phase.startedAt)));
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [generating]);
 
   function applyStyle(id: SpeechStyleId) {
     setStyle(id);
@@ -108,6 +119,8 @@ export function Studio() {
     const guidance = deliveryGuidance(style, language, speed, pitch, intensity);
     const styleLabel = SPEECH_STYLES.find(s => s.id === style)?.label ?? 'Standard';
     stopPreview();
+    progressPhase.current = { completed: 0, total: turns.length, startedAt: Date.now() };
+    setProgress(0);
     setGenerating(true); notify('Sending your text to Google Gemini to generate speech…');
     player.current?.pause(); release(result?.url); setResult(null);
     try {
@@ -123,11 +136,14 @@ export function Studio() {
         totalBytes += bytes.length;
         if (totalBytes > 40_000_000) throw new Error('Dialogue audio is too large. Use a shorter conversation.');
         segments.push(bytes);
+        progressPhase.current = { completed: index + 1, total: turns.length, startedAt: Date.now() };
+        setProgress(estimateGenerationProgress(index + 1, turns.length, 0));
       }
       const combined = combineDialogueWavs(segments);
       const blob = new Blob([combined], { type: 'audio/wav' });
       const url = keepBlob(blob);
       setResult({ url, filename: makeAudioFilename(label), details: `${label} · ${selectedLanguage === 'English' ? 'English' : selectedDialect === 'banaadiri' ? 'Banaadiri · experimental' : 'Standard Somali'} · ${styleLabel} · WAV` });
+      setProgress(100);
       notify('Your speech is ready. Listen or download the WAV file.');
     } catch (e) { notify(messageOf(e), true); }
     finally { setGenerating(false); }
@@ -158,6 +174,11 @@ export function Studio() {
         </aside>
       </section>
       <section className="panel result-panel" aria-labelledby="result-heading"><div className="result-heading"><div><div className="section-kicker">YOUR AUDIO</div><h2 id="result-heading">Generated speech</h2></div><span className={`result-badge${generating ? ' generating' : error ? ' error' : result ? ' complete' : ''}`}>{generating ? 'GENERATING' : error ? 'ERROR' : result ? 'COMPLETE' : 'READY'}</span></div>
+        {(generating || result || (error && progress > 0)) && <div className={`generation-progress${error && !result ? ' failed' : ''}`}>
+          <div className="generation-progress-heading"><span>{result ? 'Speech ready' : error ? 'Generation interrupted' : 'Generating speech'}</span><strong>{progress}%</strong></div>
+          <div className="generation-progress-track" role="progressbar" aria-label="Speech generation progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={`${progress}%${generating ? ' · estimated' : ''}`}><div className="generation-progress-fill" style={{ width: `${progress}%` }} /></div>
+          <p>{result ? '100% complete · ready to listen and download' : error ? 'Not completed. Please try again.' : 'Estimated progress · 100% when your audio is ready'}</p>
+        </div>}
         {result ? <div className="audio-result"><div className="audio-meta"><span className="audio-file-icon">WAV</span><div><strong>{result.filename}</strong><small>{result.details}</small></div></div><audio ref={player} src={result.url} controls preload="metadata" onPlay={stopPreview} aria-label="Generated speech audio" /><div className="result-actions"><Button variant="studioText" onClick={() => { if (player.current) { player.current.currentTime = 0; void player.current.play().catch(() => notify('Press play on the audio player to listen.')); } }}><RotateCcw />Replay</Button><Button variant="studioMuted" onClick={() => { if (player.current) { player.current.pause(); player.current.currentTime = 0; } }}><Square />Stop</Button><Button variant="studioPrimary" asChild><a href={result.url} download={result.filename}><Download />Download WAV</a></Button></div></div> : <div className="result-empty"><Wave large /><p>{generating ? 'Creating your Somali speech…' : 'Your audio will appear here after generation.'}</p></div>}
         <div className={`status-message${error ? ' error-text' : ''}`} role="status" aria-live="polite">{status}</div>
       </section>
