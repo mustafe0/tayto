@@ -8,6 +8,6 @@ test('each selectable voice has a previously saved audio sample', () => {
     ...SIGNATURE_VOICES.map(voice => `signature:${voice.id}`),
   ].sort());
   for (const sample of VOICE_SAMPLES) {
-    expect(sample.url).toMatch(/^\/__l5e\/assets-v1\/[^/]+\/[^/]+\.wav$/);
+    expect(new URL(sample.url, 'https://tayto.lovable.app').pathname).toMatch(/^\/__l5e\/assets-v1\/[^/]+\/[^/]+\.wav$/);
   }
 });

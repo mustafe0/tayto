@@ -1,4 +1,9 @@
 # Tayto migration
+# External hosting
+- [x] Fix external logo and saved sample URLs without changing their source pointers.
+- [x] Add Vercel and Firebase App Hosting configuration and downloadable environment instructions.
+- [x] Verify both production presets, Vercel duration settings, Firebase output bundle, 78 tests and saved playback in preview and a standalone production server.
+- [ ] Confirm redeployed Vercel/Firebase speech after the owner supplies credentials in those services.
 # Integrated speaking styles
 - [x] Add seven expressive styles and language/delivery controls in the existing Tayto design.
 - [x] Add two named speakers, saved previews and sequential dialogue audio without changing speaker assignments.

@@ -14,6 +14,7 @@ import { combineDialogueWavs, parseDialogue } from './conversation';
 import type { DialogueSpeaker } from './conversation';
 import { StyleSection } from './style-section';
 import { estimateGenerationProgress } from './generation-progress';
+import { resolveAssetUrl } from './asset-url';
 
 const prebuiltVoices = [
   { id: 'Zubenelgenubi', label: 'Nuur', description: 'Male · calm and warm' },
@@ -149,7 +150,7 @@ export function Studio() {
     finally { setGenerating(false); }
   }
   return <div className="studio shell">
-    <header className="topbar"><a className="brand" href="#top" aria-label="Tayto home"><img className="brand-image" src={logo.url} alt="Tayto" /></a><span className="model-chip"><span className="chip-dot" />GEMINI TTS</span></header>
+    <header className="topbar"><a className="brand" href="#top" aria-label="Tayto home"><img className="brand-image" src={resolveAssetUrl(logo.url)} alt="Tayto" /></a><span className="model-chip"><span className="chip-dot" />GEMINI TTS</span></header>
     <main id="top">
       <section className="workspace" aria-label="Text and voice settings">
         <article className="panel editor-panel">

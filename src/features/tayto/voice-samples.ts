@@ -1,4 +1,5 @@
 import { SIGNATURE_VOICES } from './tts-core';
+import { resolveAssetUrl } from './asset-url';
 
 type SampleAsset = { url: string };
 const assets = import.meta.glob<SampleAsset>('/src/assets/voice-samples/*.wav.asset.json', { eager: true, import: 'default' });
@@ -15,5 +16,5 @@ const voices = [
 /** Only previously generated, uploaded clips may appear in the preview catalog. */
 export const VOICE_SAMPLES = voices.flatMap(voice => {
   const asset = assets[`/src/assets/voice-samples/${voice.label.toLowerCase()}.wav.asset.json`];
-  return asset?.url ? [{ ...voice, url: asset.url, language: voice.id.startsWith('signature:') ? 'English' : 'Somali' }] : [];
+  return asset?.url ? [{ ...voice, url: resolveAssetUrl(asset.url), language: voice.id.startsWith('signature:') ? 'English' : 'Somali' }] : [];
 });

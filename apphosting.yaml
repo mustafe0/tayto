@@ -1,0 +1,28 @@
+# Firebase App Hosting, not static Firebase Hosting.
+scripts:
+  buildCommand: npm run build:firebase
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+  cpu: 1
+  memoryMiB: 512
+env:
+  - variable: NITRO_PRESET
+    value: firebase_app_hosting
+    availability: [BUILD]
+  - variable: VITE_TAYTO_ASSET_ORIGIN
+    value: https://tayto.lovable.app
+    availability: [BUILD]
+# Add public Cloud configuration and Google secret references in the Firebase
+# App Hosting Environment settings before rolling out. See HOSTING.md.  - variable: SUPABASE_PUBLISHABLE_KEY
+    value: "sb_publishable_ZrKtU_bMoKMEUxZW9Khpvw_2AANuL-v"
+    availability: [BUILD, RUNTIME]
+  - variable: SUPABASE_URL
+    value: "https://c--59c7753e-faa2-485f-a79d-81687f7d1195-prod.lovable.cloud"
+    availability: [BUILD, RUNTIME]
+  - variable: VITE_SUPABASE_PUBLISHABLE_KEY
+    value: "sb_publishable_ZrKtU_bMoKMEUxZW9Khpvw_2AANuL-v"
+    availability: [BUILD, RUNTIME]
+  - variable: VITE_SUPABASE_URL
+    value: "https://c--59c7753e-faa2-485f-a79d-81687f7d1195-prod.lovable.cloud"
+    availability: [BUILD, RUNTIME]
